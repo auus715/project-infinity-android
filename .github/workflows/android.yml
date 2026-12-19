@@ -1,0 +1,38 @@
+
+name: Build PROJECT Infinity APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android source
+        run: |
+          mkdir -p android-source
+          unzip -q PROJECT_INFINITY_SOURCE.zip -d android-source
+          find android-source -name gradlew -type f -exec dirname {} \; | head -n 1 > project-dir.txt
+
+      - name: Build APK
+        run: |
+          cd "$(cat project-dir.txt)"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PROJECT-INFINITY-APK
+          path: android-source/**/app/build/outputs/apk/debug/*.apk
+          
